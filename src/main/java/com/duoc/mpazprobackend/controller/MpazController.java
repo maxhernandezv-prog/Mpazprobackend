@@ -1,9 +1,11 @@
 package com.duoc.mpazprobackend.controller;
 
 import com.duoc.mpazprobackend.model.AsignaturaEntity;
+import com.duoc.mpazprobackend.model.RegistroProgresoEntity;
 import com.duoc.mpazprobackend.model.UnidadEntity;
 import com.duoc.mpazprobackend.model.UsuarioEntity;
 import com.duoc.mpazprobackend.repository.AsignaturaRepository;
+import com.duoc.mpazprobackend.repository.RegistroProgresoRepository;
 import com.duoc.mpazprobackend.repository.UnidadRepository;
 import com.duoc.mpazprobackend.repository.UsuarioRepository;
 import org.springframework.http.ResponseEntity;
@@ -21,16 +23,18 @@ public class MpazController {
     private final UsuarioRepository usuarioRepo;
     private final AsignaturaRepository asignaturaRepo;
     private final UnidadRepository unidadRepo;
+    private final RegistroProgresoRepository registroProgresoRepository;
 
     public MpazController(UsuarioRepository usuarioRepo,
                           AsignaturaRepository asignaturaRepo,
-                          UnidadRepository unidadRepo) {
+                          UnidadRepository unidadRepo, RegistroProgresoRepository registroProgresoRepository) {
         this.usuarioRepo = usuarioRepo;
         this.asignaturaRepo = asignaturaRepo;
         this.unidadRepo = unidadRepo;
+        this.registroProgresoRepository = registroProgresoRepository;
     }
 
-    // 1. REGISTRO DE USUARIOS
+    // REGISTRO DE USUARIOS
     @PostMapping("/auth/registro")
     public ResponseEntity registrar(@RequestBody UsuarioEntity nuevo) {
         Map<String, Object> resp = new HashMap<>();
@@ -46,7 +50,7 @@ public class MpazController {
         return ResponseEntity.ok(resp);
     }
 
-    // 2. INICIO DE SESIÓN
+    // INICIO DE SESIÓN
     @PostMapping("/auth/login")
     public ResponseEntity login(@RequestBody Map<String, String> credenciales) {
         String correo = credenciales.getOrDefault("correo", "").trim();
@@ -68,7 +72,7 @@ public class MpazController {
                 });
     }
 
-    // 3. ASIGNATURAS Y UNIDADES
+    // ASIGNATURAS Y UNIDADES
     @GetMapping("/asignaturas")
     public List<AsignaturaEntity> listarAsignaturas() {
         return asignaturaRepo.findAll();
@@ -95,7 +99,7 @@ public class MpazController {
         return unidadRepo.save(unidad);
     }
 
-    // 4. ACTUALIZAR ESTADO (UTP / DOCENTE)
+    //ACTUALIZAR ESTADO (UTP / DOCENTE)
     @PutMapping("/unidades/{id}/estado")
     public ResponseEntity<UnidadEntity> actualizarEstado(
             @PathVariable Long id,
@@ -109,5 +113,16 @@ public class MpazController {
             }
             return ResponseEntity.ok(unidadRepo.save(u));
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+// REGISTRO DE PROGRESO Y CALIFICACIONES
+    @GetMapping("/api/progreso")
+    public List<RegistroProgresoEntity> listarProgreso() {
+    return registroProgresoRepository.findAllByOrderByIdRegistroDesc();
+}
+
+    @PostMapping("/api/progreso")
+    public RegistroProgresoEntity guardarProgreso(@RequestBody RegistroProgresoEntity registro) {
+        return registroProgresoRepository.save(registro);
     }
 }

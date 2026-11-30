@@ -20,6 +20,9 @@ public class UnidadEntity {
     @Column(length = 4000)
     private String contenido;
 
+    @Column(columnDefinition = "TEXT")
+    private String preguntasJson = "";
+
     private String estado = "En revisión"; // En revisión, Autorizado, Publicado, Deshabilitado
     private String observacionUtp = "";
 
@@ -40,6 +43,9 @@ public class UnidadEntity {
 
     public String getContenido() { return contenido; }
     public void setContenido(String contenido) { this.contenido = contenido; }
+
+    public String getPreguntasJson() { return preguntasJson; }
+    public void setPreguntasJson(String preguntasJson) { this.preguntasJson = preguntasJson; }
 
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
